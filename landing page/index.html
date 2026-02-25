@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Admin UI</title>
+<link rel="stylesheet" href="style.css">
+
+ 
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-page" id="loginPage">
+<div class="container">
+<h2>Admin Login</h2>
+<form onsubmit="login(event)">
+<div class="input-group">
+<input type="text" required placeholder="Username">
+</div>
+<div class="input-group">
+<input type="password" required placeholder="Password">
+</div>
+<button type="submit">Login</button>
+</form>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+
+<div class="sidebar" id="sidebar">
+<h2>Admin</h2>
+<a href="#" class="nav active" onclick="showSection('home',this)">Dashboard</a>
+<a href="#" class="nav" onclick="showSection('users',this)">Users</a>
+<a href="#" class="nav" onclick="showSection('reports',this)">Reports</a>
+<a href="#" onclick="logout()">Logout</a>
+</div>
+
+<div class="main">
+
+<div class="topbar">
+<button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+<h3>Welcome Admin 👋</h3>
+</div>
+
+<!-- HOME -->
+<div id="home" class="section">
+<div class="cards">
+<div class="card">
+<h4>Total Users</h4>
+<p id="userCount">0</p>
+</div>
+<div class="card">
+<h4>Total Reports</h4>
+<p>3</p>
+</div>
+</div>
+</div>
+
+<!-- USERS -->
+<div id="users" class="section" style="display:none;">
+<h3>User Management</h3><br>
+
+<div class="user-form">
+<input type="text" id="newUser" placeholder="Enter username">
+<button onclick="addUser()">Add</button>
+</div>
+
+<br>
+
+<input type="text" id="searchUser" placeholder="Search user..." 
+onkeyup="searchUser()" 
+style="width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;margin-bottom:15px;">
+
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Username</th>
+<th width="180">Action</th>
+</tr>
+</thead>
+<tbody id="userTable"></tbody>
+</table>
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="section" style="display:none;">
+<h3>Reports Overview</h3><br>
+
+<div class="cards">
+<div class="card">
+<h4>Monthly Sales</h4>
+<p>₱25,000</p>
+</div>
+<div class="card">
+<h4>New Registrations</h4>
+<p>15 Users</p>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+let users=[];
+let editIndex = -1;
+
+function login(e){
+e.preventDefault();
+loginPage.style.transform="translateY(-100%)";
+dashboard.style.transform="translateY(0)";
+}
+
+function logout(){
+loginPage.style.transform="translateY(0)";
+dashboard.style.transform="translateY(100%)";
+}
+
+function toggleSidebar(){
+if(window.innerWidth<768){
+sidebar.classList.toggle("show");
+}else{
+sidebar.classList.toggle("collapsed");
+}
+}
+
+function showSection(id,element){
+document.querySelectorAll('.section').forEach(sec=>sec.style.display="none");
+document.getElementById(id).style.display="block";
+
+document.querySelectorAll('.nav').forEach(nav=>nav.classList.remove("active"));
+element.classList.add("active");
+}
+
+function addUser(){
+let input=document.getElementById("newUser");
+let name=input.value.trim();
+if(name==="") return;
+
+if(editIndex === -1){
+users.push(name);
+}else{
+users[editIndex] = name;
+editIndex = -1;
+}
+
+input.value="";
+renderUsers();
+}
+
+function renderUsers(list = users){
+let table=document.getElementById("userTable");
+table.innerHTML="";
+
+list.forEach((user,index)=>{
+table.innerHTML+=`
+<tr>
+<td>${index+1}</td>
+<td>${user}</td>
+<td>
+<button onclick="editUser(${index})">Edit</button>
+<button onclick="deleteUser(${index})">Delete</button>
+</td>
+</tr>
+`;
+});
+
+document.getElementById("userCount").innerText=users.length;
+}
+
+function deleteUser(index){
+users.splice(index,1);
+renderUsers();
+}
+
+function editUser(index){
+document.getElementById("newUser").value = users[index];
+editIndex = index;
+}
+
+function searchUser(){
+let keyword=document.getElementById("searchUser").value.toLowerCase();
+
+let filtered = users.filter(user =>
+user.toLowerCase().includes(keyword)
+);
+
+renderUsers(filtered);
+}
+</script>
+
+</body>
+</html>
